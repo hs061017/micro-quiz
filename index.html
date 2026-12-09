@@ -64,15 +64,35 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
 .unit small{display:block;font-size:12px;color:#777;margin-top:2px}
 .h2row{display:flex;justify-content:space-between;align-items:center}
 .linkbtn{border:0;background:none;color:var(--g2);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline}
+
+.chk{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fafaf7;font-size:14px;margin-top:4px}
+.chk.on{border-color:#d9a400;background:#fff7d6}
+.chk input{width:18px;height:18px;accent-color:#d9a400}
+.tag.t-s{background:#fff1b8;color:#8a6400}
+.tag.t-j{background:#e7e3ff;color:#4b3aa8}
+.opt.sel{border-color:#4b3aa8;background:#f1efff}.opt.sel .num{background:#4b3aa8;color:#fff}
+.cnt{font-size:14px;color:#4b3aa8;font-weight:700;white-space:nowrap}
+.xlist{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.xlist li{padding:5px 0;border-bottom:1px dashed #ddd}.xlist li.a{color:#1f7a3f;font-weight:600}
+.xlist b{display:inline-block;width:20px}
+.memo{font-size:13.5px;background:#fff7d6;border-radius:8px;padding:8px 10px;margin-top:6px}
+.jcard{border:2px solid #cfc7ff;background:#faf9ff}
 </style>
 </head>
 <body>
-<header><div><h1>병원미생물학 5지선다 문제</h1><div class="sub">노트 9.4 ~ 12-2 · 총 <span id="total"></span>문항</div></div></header>
+<header><div><h1>병원미생물학 5지선다 문제</h1><div class="sub">최종 정리본 기준 · 노트 <span id="total"></span>문항 + 족보 <span id="jCount"></span>문항</div></div></header>
 <main>
 <section id="setup" class="screen">
+  <div class="card jcard">
+    <h2>📘 족보 기출 모드</h2>
+    <p class="hint">실제 시험처럼 복수 정답(답 개수 표시)으로 풀어요. 정답은 최종 정리본 기준이고, 보기마다 O/X 해설이 나옵니다.</p>
+    <div class="row"><label>순서 <select id="jorder"><option value="freq">많이 나온 순</option><option value="rand">랜덤</option></select></label>
+    <button class="btn" id="jokboBtn">족보 문제 풀기</button></div>
+  </div>
   <div class="card">
     <div class="h2row"><h2>① 범위 (단원)</h2><button class="linkbtn" id="allBtn">전체 선택/해제</button></div>
     <div id="unitChips"></div>
+    <label class="chk"><input type="checkbox" id="starOnly"> ⭐ 족보 중요(형광펜) 문제만 풀기 · 전체 <b id="starTotal"></b>문항</label>
   </div>
   <div class="card">
     <div class="row">
@@ -95,6 +115,7 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
     <div id="tags"></div>
     <div id="qtext"></div>
     <div id="opts"></div>
+    <button class="btn" id="submitBtn" hidden>채점하기</button>
     <div id="feedback" class="fb" hidden></div>
     <button class="btn" id="nextBtn" hidden>다음 문제 →</button>
   </div>
@@ -457,6 +478,27 @@ add('u7', [
 [68,'트리파노소마 감염의 경과로 옳은 것은?','감염 국소에서 증식해 하감 형성 → 중추신경에 도달해 수면병 증후군 → 무의식·사망',['간에서 분열 → 적혈구 파괴 → 고열','장상피 침입 → 궤양 → 이질','폐 흡입 → 효모 전환 → 뇌수막염','대식세포 파열 반복 → 피부병변'],'인체 감염된 트리파노소마: 감염 국소에서 증식, 하감 형성, 최종적으로 중추신경 도달 → 수면병 증후군 → 무의식상태, 사망.'],
 ]);
 
+// 최종 정리본에 새로 추가된 내용
+add('u2', [
+[14,'스피로헤타(Phylum Spirochaetota)의 형태학적 특징으로 노트에 적힌 것은?','얇고 나선형, 축섬유',['콤마형, 단모성 편모','쌍간균, 주모성 편모','포도송이 모양 구균','기본소체와 망상구조'],'Phylum Spirochaetota: 형태학적 특징으로 그룹화, 얇고 나선형, 축섬유. (족보: "스피로헤타와 관련 없는 것 → Bordetella")'],
+]);
+add('u4', [
+[35,'인플루엔자 A 바이러스 대변이(돼지가 오리 유래 H5N1·사람 유래 H3N2에 중복 감염)가 보여주는 인플루엔자의 특징은?','인수공통감염',['평생면역 형성','분변-경구 전파','결손바이러스','선천성 감염'],'인플루엔자 A 바이러스의 대변이 예 – 인수공통감염. (족보: 인플루엔자는 인수공통감염 O)'],
+[37,'유행귀밑샘염 바이러스(Mumps virus)의 다른 이름은?','볼거리',['풍진','홍역','수두','공수병'],'유행귀밑샘염 바이러스(Mumps virus, 볼거리), 약독화 생백신, MMR 혼합백신.'],
+[42,'에볼라 바이러스의 유전체 종류는?','RNA',['이중가닥 DNA','단일가닥 DNA','DNA와 RNA 모두','핵산 없음(단백질)'],'에볼라 바이러스: 치명적인 출혈성 고열, RNA Virus. (족보: "DNA 바이러스이다" → X)'],
+]);
+add('u5', [
+[55,'DNA 종양바이러스로 노트에 적힌 것이 아닌 것은?','Human T cell leukemia virus(HTLV)',['Hepatitis B virus(HBV)','Epstein Barr Virus(EBV)','Kaposi\'s sarcoma associated herpesvirus','인유두종바이러스(HPV)'],'DNA 종양바이러스: HPV, HBV, EBV, KSHV. HTLV는 RNA 종양바이러스(레트로). (족보: RNA 바이러스이면서 종양 형성 → HTLV)'],
+[56,'RNA 바이러스이면서 종양 형성과 관련된 바이러스로 노트에 적힌 것은?','Human T cell leukemia virus(HTLV)',['Human Immunodeficiency Virus(HIV)','Hepatitis B virus(HBV)','Epstein Barr Virus(EBV)','Kaposi\'s sarcoma associated herpesvirus'],'RNA 종양바이러스: Human T cell leukemia virus. HIV는 RNA지만 면역억제성 질환, 나머지는 DNA 종양바이러스.'],
+]);
+add('u6', [
+[63,'AIDS 환자에게 두 번째로 흔한 진균증을 일으키는 균과 질환을 바르게 연결한 것은?','Cryptococcus neoformans – 수막염',['Candida albicans – 아구창','Aspergillus – 천식 발작','Histoplasma – 폐 결핵 유사 증상','Trichophyton – 무좀'],'두 번째로 흔한 진균증: Cryptococcus neoformans에 의한 수막염, 전신성 크립토콕스증.'],
+]);
+add('u7', [
+[65,'아메바성 이질의 병원체(이질아메바)의 학명은?','Entamoeba histolytica',['Entamoeba lamblia','Giardia lamblia','Trichomonas vaginalis','Toxoplasma gondii'],'이질아메바(Entamoeba histolytica). 족보 함정: "Entamoeba lamblia가 아메바성 이질을 일으킨다" → X (lamblia는 Giardia).'],
+[68,'아프리카수면병 병원체의 학명은?','Trypanosoma gambiense',['Leishmania donovani','Giardia lamblia','Plasmodium vivax','Entamoeba histolytica'],'감비아 트리파노소마(trypanosoma gambiense): 아프리카수면병, 감염 국소에 하감 형성.'],
+]);
+
 // 표 10-1 바이러스의 수용체 역할을 하는 숙주세포 표면단백질의 예 (노트 25쪽)
 const RECEPTORS = [
 ['아데노바이러스(Adenovirus)','콕사키 아데노바이러스 수용체 단백질(CAR)'],
@@ -479,6 +521,150 @@ RECEPTORS.forEach(([v, r]) => {
   Q.push(['u3', 25, `[표 10-1] 숙주세포의 "${r}"을(를) 수용체로 이용하는 바이러스는?`, v, { pool: RECEPTORS.map(x => x[0]) }, `표 10-1: ${r} ← ${v}`]);
 });
 
+const HL={"1": ["그람음성 간균, 단모성 편모, 카탈라아제 및 산화효소 양성", "위산의 생산이 줄거나 중성화될 경우 감염에 취약", "발육 최적 pH= 알칼리성(pH 8.5~9.5)"], "2": ["(그럼에도 V. cholerae는 소화관에서 떨어지지 않고 오랫", "동안 남아있을 수 있음)", "비브리오의 감염과 조개 소비 사이 상관성 O"], "3": ["용혈성을", "보이는 세균"], "4": ["습한 조건을", "정상 균총처럼"], "5": ["지속적으로 존재X", "쌍간균 형태, Cytochrome oxidase를 가짐", "포린(porin) 단백질의 돌연변이-> 주요한 내성 기전"], "6": ["초기배양에 철과 L-시스테인 필요"], "7": ["냉각수의 저장탱크", "감염된 에어로졸(에어컨 냉각탑,", "40세 이상에서 빈발"], "8": ["BCYE(buffered charcoal yeast extract) 한천배지 이용", "C. burnetii:", "공기 흡입으로 발생", "대부분의 만성 감염증: 심내막염으로 나타남", "H. ducreyi: 연성하감을 일으킴"], "9": ["혈청형 B):", "수막염,", "다당류 캡슐,", "접합백신 사용 이전: Hib가 소아수막염의 가장 주된 원인균", "이후: Hib에 의한 수막염 거의 발생X"], "11": ["콤마 모양의 간균", "사람보다 고양이, 염소, 닭, 소 등의 병원균, 유산, 설사 등을 일으킴", "세균성 위장염의"], "12": ["말초신경계 자가면역 질환", "신경조직과 말초신경계에 손상", "인수공통감염균", "Helicobacter pylori:", "높은 운동성, 요소가수분해효소(urase) 활성 높음", "위산 분비 억제", "백질 동시 생산"], "13": ["개발도상국: 지난 10년간 가장 높은 발생률 보임,", "전염: 분변-경구 경로"], "14": ["나선형, 축섬유"], "15": ["선천성 매독"], "17": ["라임병(Lyme", "렙토스피라병:"], "18": ["기본소체(elementary body, EB): 신진대사적 비활동적인 전염성 있는 형태", "망상구조(reticulate body, RB): 신진대사적 활동적인 전염되지 않는 형태"], "19": ["에너지 기생 세균: 숙주세포의 ATP 사용", "림프육아종)", "C. trachomatis : 육아종 형성이 특징적"], "20": ["치료, 예방 및 관리: 아지트로마이신"], "21": ["살아있는 세포의 도움 없이는 증식X"], "22": ["세포병변효과(cytopathic", "대부분 전자현미경으로만 관찰 가능"], "24": ["바이러스 유전체:", "외피 지질과 당 분자는 숙주가 갖고 있던 성분 유래", "단백질 성분은 바이러스의 유전자에 의해 생성", "에테르 민감성 바이러스: 에테르 같은 용매에 의해 외피 손상->", "불활성화 가능"], "25": ["수용체가 특이"], "26": ["바이러스의 외피와 숙주의 세포막이 융합되어 세포 내로 침투", "내포작용에", "대부분의 외피보유바이러스가 이용하는 방법, 외피미보유 침투 방법"], "28": ["외피가 없는 바이러스: 거의 대부분 숙주세포가 용해되면서 방출"], "29": ["폴리오바이러스(Poliovirus)", "경구 감염"], "30": ["Toga: gown(외피 O),"], "31": ["초기 2/3 이상의 RNA가 다중단백질로 번역", "후기 mRNA가 주형으로부터 전사-> 캡시드(C)", "와 외피단백질(E1~E3) 생산", "(나누어져서 생산)", "곤충매개바이러스(아르보바이러스, arbovirus)"], "32": ["암컷모기: 바이러스혈증 상태의 척추동물 숙주 혈액 섭취->", "뎅기바이러스(Dengue virus)에 의한 뎅기열"], "34": ["Hantavax 백신 개발"], "35": ["기질단백질(M protein)에 의해 A, B, C, D 등 4개의 형으로 분류", "소변이(antigenic drift)와 대변이(antigenic shift,", "대변이: 발생 시 인플루엔자 바이러스에 의한 세계적인 대유행 발생", "인플루엔자 A 바이러스의 대변이 예 - 인수공통감염"], "36": ["급성호흡기질환의 증상"], "37": ["oseltamivir: 알약으로 경구투여", "볼거리)", "약독화 생백신 사용, measles-mumps-rubella(MMR)의 혼합백신 형태 투여", "유년기에 발병되는", "생백신 보급", "코플릭 반점:", "치유 시 평생면역"], "38": ["풍진 바이러스(Rubella virus)", "태아는 풍진 바이러스에 선천적 감염되어", "호흡기 세포융합 바이러스(Respiratory syncytial virus, RSV)", "소아감기의 원인으로"], "39": ["가벼운 감기~폐렴까지 모든 호흡기성 질환 유발 가능", "rhabdos(rod-shaped, 곤봉)에서 유래", "광견병 바이러스(Rabies virus)", "숙주세포의 수용체: nicotinic acetylcholine receptor(AchR)", "모든 포유류에 병원성 나타냄"], "40": ["마비형(마비증상),", "오르비바이러스(Orbivirus)", "로타바이러스(Rotavirus)"], "41": ["가장 중요시 되는 설사 원인 바이러스(50%를", "아스트로바이러스(Astrovirus)", "주 증상: 설사", "노로바이러스(Norovirus)", "대표적인 위장염을"], "42": ["출혈성 고열, RNA Virus", "제4 고위험군으로", "증상을 나타내기 전까지 감염성 X", "인플루엔자 유사단계처럼 시작", "고열 증상: 38.3도 이상까지 올라감"], "43": ["DNA 유전체", "발생: 인유두종바이러스 감염, 성관계 통한 매개"], "44": ["HPV의 바이러스 단백질 E6, E7:", "Rb로부터 만들어내는 단백질의 기능 억제->", "자궁경부암의 발생: 바이러스의 반복 또는 지속적 감염이 주요한 위험요소"], "47": ["가장 흔한 선천성 바이러스 감염의 원인", "선천성 감염:"], "48": ["생화학전쟁 목적의 미국, 러시아에 보관", "Guarnieri inclusion body", "내부 진피조직 파괴-마마자국 생성", "A형, E형 간염: 분변과 경구를 통해 감염", "B형, C형, D형 간염(델타 간염): 혈액을 통해 감염"], "49": ["B형 간염 유전체만 DNA, 나머지는 RNA", "황달과 열이 주된 증상,", "소아에서 전신증상 가벼운 경우 많고", "예후 아주 좋음 (대부분 1~2개월 내 간 기능 정상화, 특히 소아)", "만성 감염으로의 이행X"], "50": ["현재 백신: 유전공학 이용 재조합 HBsAg", "백신은 3차례 접종, 3번 접종 후 95% 이상이 충분한 항체를 생산"], "51": ["HBV가 협력 바이러스로 존재해야 증식 가능한 결손바이러스", "이미 HBV에 감염 후 HDV 중복감염(superinfection)이 진행이 더 빠르고", "증세 심함"], "54": ["비뉴클레오사이드 역전사효소 억제제: Delavirdine", "DNA 종양바이러스에 의한 암 발생"], "55": ["Hepatitis B virus(HBV), Epstein Barr Virus, Kaposi' sarcoma associated", "herpesvirus", "RNA 종양바이러스에 의한 암 발생"], "56": ["Human T cell leukemia virus"], "62": ["(AIDS 환자,", "Candida albicans,", "Cryptococcus,"], "63": ["Pneumocystis jirovecii(폐질환)", "효모균증(Cryptococcosis)", "뇌수막염", "Cryptococcus neoformans에 의한 수막염,"], "64": ["뉴모시스티스 폐렴", "영양형기: 위족을 돌출시켜", "생물조건 불리: 낭자 형성하여"], "65": ["이질아메바(Entamoeba histolytica)", "대장 내에서 많이 볼 수 있는 기생체, 아메바성 이질의 병원체", "생활사를 영양체, 포낭전기, 포낭형, 포낭후기 4기로 구분", "조직 내에 존재하는 것은 아메바상의 영양체", "맹장으로 이동-> 집단형성", "설사 또는 이질 생기며 점막 및 소수의 적혈", "구와 함께 영양체가 흔히 액상 변 속에 배설", "오염된 물,", "말라리아 원충"], "66": ["모기 체내에서 유성생식에", "식으로 분열,", "톡소플라스마 곤디(Toxoplasma gondii)", "기회감염성 원충의 하나로"], "67": ["선천성 감염증: 사산", "장관, 구강", "생식기 기생: Giardia", "Trichomonas"], "68": ["감비아 트리파노소마(trypanosoma gambiense)", "하감 형성,"]};
+
+// 족보(기출) 문제: y=출제 연도, p=노트 쪽, q=문제, o=보기, a=정답 index(0부터), x=보기별 해설, m=참고, r=보기 일부 재구성
+const J = [
+{y:['2025','2024','2023'],p:1,q:'비브리오(Vibrio)에 대한 설명으로 틀린 것을 고르시오.',
+ o:['산화효소 양성이다.','용혈성을 보인다.','단모성 편모가 있다.','조개 소비량과 관련이 있다.','카탈라아제 음성이다.'],a:[4],
+ x:['O: 카탈라아제 및 산화효소 양성','O: 장염비브리오균이 용혈성(Kanagawa 현상)','O: 단모성 편모(1개)','O: 비브리오 감염과 조개 소비 사이 상관성 O','X: 카탈라아제 "양성"']},
+{y:['2024','2022'],p:1,q:'비브리오에 대한 설명으로 옳은 것을 고르시오.',
+ o:['그람양성이다.','장관질환을 일으키므로 장내세균목에 속한다.','산성 환경에서 잘 자란다.','콜레라균은 설사 시 다량 배출된다.','간균이다.'],a:[3,4],
+ x:['X: 그람음성','X: Vibrionales(비브리오목)에 속함','X: 산성에서 잘 안 자라고 알칼리성(pH 8.5~9.5)에서 잘 자람','O: 설사 시 다량의 균 배출 → 진단 용이','O: 짧고 약간 곡선형(콤마형) 간균']},
+{y:['2024'],p:2,r:1,q:'콜레라를 유발하는 미생물에 대한 설명으로 옳은 것을 고르시오.',
+ o:['위산이 중화되면 감염에 저항성이 생긴다.','설사로 균이 다량 배출되어 진단이 비교적 쉽다.','장내세균과에 속한다.','대변은 쌀뜨물 같은 백색변이다.','알칼리성 배지에서는 잘 자라지 않는다.'],a:[1,3],
+ x:['X: 위산이 줄거나 중성화되면 감염에 "취약"','O: 설사 시 다량의 균 배출 → 진단 용이','X: Vibrionales에 속함','O: 쌀뜨물 같은 백색변, 색·냄새·단백질 없음','X: 알칼리성에서 잘 자람']},
+{y:['2025','2024','2023'],p:5,q:'녹농균에 대한 설명으로 옳은 것을 고르시오.',
+ o:['건조한 환경에서 잘 산다.','정상 균총이다.','구균이다.','시토크롬산화효소가 있다.','포린 단백질 돌연변이가 내성기전이다.'],a:[3,4],
+ x:['X: 습한 환경(화장실, 혈액투석 장비 등)','X: 건강한 사람에게 정상 균총처럼 지속적으로 존재X','X: 쌍간균','O: oxidase를 가짐 → 장내세균과와 구분','O: 포린 돌연변이 = 주요 내성 기전']},
+{y:['2024','2023','2022'],p:6,q:'Legionella pneumophila에 대한 설명으로 옳은 것을 모두 고르시오.',
+ o:['40세 이상에서 빈발하고 늦은 여름~가을에 많다.','에어컨 냉각탑, 저장탱크 냉각수가 전염원이다.','호흡계로 들어가 폐에서 증식하며 폐렴이 주 증상이다.','쥐의 구제가 유일한 예방법이다.','황달, 출혈이 주증상이다.','고열이 있는 유열기와 열이 없는 무열기가 반복된다.','그람음성간균으로 일반 배지에서 배양이 까다롭다.'],a:[0,1,2,6],
+ x:['O: 40세 이상 빈발, 늦은 여름이나 가을에 많음','O: 냉방장치의 물, 산업용 냉각수 저장탱크, 에어로졸','O: 폐 대식세포에서 증식, 1차 증상 폐렴(재향군인병)','X: 쥐 구제는 신증후출혈열(한탄) 예방책','X: 황달은 렙토스피라병의 대표 증세','X: 열이 났다 사라지기를 반복하는 것은 재귀열','O: 철·L-시스테인이 든 BCYE 배지 필요']},
+{y:['2025','2024','2023'],p:8,q:'호흡성으로 확산되며 만성 감염증은 심내막염인 미생물을 고르시오.',
+ o:['레지오넬라','RSV','폐렴 간균','Coxiella burnetii','Francisella tularensis'],a:[3],
+ x:['X: 만성 심내막염과 무관(폐렴)','X: 바이러스, 호흡기 질환','X','O: Q열 – 오염된 공기 흡입, 만성 감염증 대부분 심내막염','X: 야토병 – 토끼·진드기 접촉, 림프절 종창']},
+{y:['2025','2023'],p:8,r:1,q:'H. influenzae에 대해 옳은 것을 고르시오.',
+ o:['연성하감을 일으킨다.','혈청형 b는 다당류 협막을 가진다.','그람양성 구균이다.','백신 미접종 유아에게 수막염을 일으킨다.','세포내 기생세균이다.'],a:[1,3],
+ x:['X: 연성하감은 H. ducreyi','O: ribose·ribitol·phosphate로 된 다당류 캡슐(PRP)','X: 그람음성균','O: 수막염, 후두개염, 연조직염','X: 세포내 기생세균은 레지오넬라·야토병균·클라미디아 등']},
+{y:['2022'],p:9,q:'소아 수막염의 주된 원인균이었으나 백신 도입 후 거의 발생하지 않는 미생물(Hib)의 백신 종류를 고르시오.',
+ o:['열처리한 박테리아','변성 단백질','약독화 박테리아','협막 단백질','협막 다당류'],a:[4],
+ x:['X','X','X','X: 협막은 단백질이 아니라 다당류','O: Hib 독성인자인 다당류 캡슐(PRP)을 이용한 접합백신'],m:'미생물 이름: Haemophilus influenzae type b (Hib)'},
+{y:['2023'],p:11,r:1,q:'Campylobacter에 대한 설명으로 옳은 것을 고르시오.',
+ o:['구균이다.','세균성 위장염의 대표적 원인균이다.','사람과 원숭이에게만 감수성이 있다.','말초신경 장애(길랑-바레 증후군)를 일으킬 수 있다.','위산에 강해 위산이 정상이어도 쉽게 감염된다.'],a:[1,3],
+ x:['X: 편모, 콤마 모양 간균','O: C. jejuni = 세균성 위장염의 대표적 원인균','X: 사람보다 고양이·염소·닭·소의 병원균 (사람·침팬지만 감수성 = 폴리오)','O: LPS 항체가 말초신경 갱글리오사이드와 교차반응','X: 위산에 쉽게 죽음, 우유 등 위산 중화 음식이 감염 높임']},
+{y:['2025','2024','2023'],p:12,q:'헬리코박터 파일로리에 대한 설명으로 옳은 것을 고르시오. (답 3개)',
+ o:['운동성이 높다.','요소 생산 활성이 높다.','위산 분비 억제 단백질을 만든다.','개발도상국보다 선진국에서 잘 유발된다.','전염은 분변-경구 경로이다.'],a:[0,2,4],
+ x:['O: 극성 편모 → 높은 운동성','X(함정): 요소를 "생산"이 아니라 "분해"하는 요소가수분해효소(urease) 활성이 높음','O: 요소가수분해효소와 위산 분비 억제 단백질 동시 생산','X: 개발도상국 70~90% 감염','O: 분변-경구 경로'],m:'2025 족보에 "답 3개"로 적혀 있어 ②를 함정 보기로 처리했습니다.'},
+{y:['2025','2024','2023'],p:14,q:'다음 중 스피로헤타와 관련이 없는 것을 고르시오.',
+ o:['나선형','라임병','Bordetella','렙토스피라병','축섬유'],a:[2],
+ x:['O: 얇고 나선형','O: Borrelia','X: 백일해균(스피로헤타 아님)','O: Leptospira','O: 노트 "얇고 나선형, 축섬유"']},
+{y:['2022'],p:14,r:1,q:'매독에 대한 설명으로 옳은 것을 모두 고르시오.',
+ o:['원인균은 Treponema pallidum이다.','화장실 시트 접촉으로 흔히 전염된다.','1기 매독에서는 경성하감이 나타난다.','무세포 배지에서 잘 자란다.','3기 매독에서는 육아종 병변이 발견된다.'],a:[0,2,4],
+ x:['O','X: 극히 불안정 → 불활성 물질 접촉 전염X','O: 접촉 부위 국소 병변','X: 무세포배양에서 성장X','O: 거의 모든 기관 파괴, 육아종']},
+{y:['2024','2023'],p:18,q:'클라미디아에 대한 설명으로 잘못된 것을 고르시오.',
+ o:['전염성이 있는 형태는 망상구조(망상소체)이다.','육아종을 형성한다.','실명을 유발할 수 있다.','생식기 감염은 아지트로마이신으로 치료한다.','숙주세포의 ATP를 이용한다.'],a:[0],
+ x:['X: 전염성 있는 형태 = 기본소체(EB), 망상구조(RB)는 전염성 없음','O: C. trachomatis 육아종 형성 특징','O: 트라코마 – 예방 가능한 실명','O','O: 에너지 기생 세균'],m:'2024 족보엔 "2개"로 적혀 있지만 노트 기준 틀린 보기는 ①뿐입니다.'},
+{y:['2025','2023'],p:21,q:'바이러스의 일반적인 특징에 대해 옳은 것을 고르시오. (2개)',
+ o:['가장 작은 구조를 가지는 미생물이다.','원핵 미생물이다.','특이적 수용체에 결합하여 감염된다.','전자현미경으로 관찰 가능하다.','외피의 지질과 단백질은 대부분 숙주세포에서 유래한다.'],a:[2,3],
+ x:['X: 크기가 다양, 큰 바이러스는 가장 작은 세균만 함','X: 세포 구조가 없음(원핵/진핵 아님)','O: 부착단백질-숙주 수용체 특이적 결합','O: 대부분 전자현미경으로만 관찰 가능','X: 지질·당은 숙주 유래, 단백질은 바이러스 유전자 유래']},
+{y:['2022'],p:21,q:'바이러스의 특징으로 옳은 것을 모두 고르시오.',
+ o:['단순한 세포구조를 가지는 미생물이다.','원핵미생물이다.','증식하면서 세포병변효과(플라크)를 항상 보인다.','세포 소기관을 가진다.','외피를 가진 바이러스는 에테르에 의해 손상되어 불활성화된다.','특이적 수용체에 결합하여 감염한다.','숙주세포가 있어야 증식 가능하다.','대부분 광학현미경으로 관찰 가능하다.','다른 미생물처럼 유전물질이 DNA이다.','외피의 지질과 단백질은 대부분 숙주세포에서 유래한다.'],a:[4,5,6],
+ x:['X: 세포 구조 없음','X','X: 플라크가 항상 형성되지는 않음','X','O: 에테르 민감성 바이러스','O','O: 살아있는 세포 없이 증식X','X: 대부분 전자현미경으로만','X: DNA 또는 RNA 중 한 가지','X: 단백질(돌기)은 바이러스 유전자 유래']},
+{y:['2023'],p:25,r:1,q:'바이러스 증식에 대한 설명으로 틀린 것을 고르시오.',
+ o:['외피 바이러스는 외피와 숙주 세포막이 융합하여 침투할 수 있다.','외피가 없는 바이러스는 대부분 숙주세포가 용해되면서 방출된다.','부착은 바이러스 부착단백질과 숙주 수용체의 특이적 결합이다.','외피 바이러스는 세포막을 뚫고 나올 때 외피를 형성한다.','캡시드는 외부 효소의 도움이 있어야만 조립된다.'],a:[4],
+ x:['O','O','O','O','X: 외부 도움 없이 자발적 조립 = 자가조립']},
+{y:['2022'],p:29,q:'다음 중 옳은 것을 모두 고르시오.',
+ o:['광견병 바이러스는 신경세포의 아세틸콜린 수용체에 결합한다.','콕사키바이러스 A형은 소아, B형은 성인에게 위험하다.','리노바이러스는 독감(인플루엔자)을 유발한다.','외피 바이러스는 외피 없는 바이러스보다 유기용매·건조에 강하다.','VZV는 천연두(smallpox)를 일으킨다.','한탄바이러스는 모기로 감염된다.','로타바이러스는 주사용 백신으로 예방한다.','광견병 바이러스는 뇌조직(중추신경)에 친화성이 있다.','폴리오바이러스는 소아마비(poliomyelitis)를 유발한다.','외피 바이러스는 세포 원형질막과 융합하여 들어올 수 있다.'],a:[0,7,8,9],
+ x:['O: 표 10-1 nAChR','X: A형 성인, B형 신생아','X: 리노는 감기','X: 외피 바이러스가 에테르 등에 더 약함','X: VZV는 수두·대상포진, 천연두는 Variola(폭스)','X: 등줄쥐 배설물 호흡기 감염','X: 경구용 백신','O: 축삭 따라 중추신경계로, 중증 뇌염','O','O']},
+{y:['2025','2024','2023'],p:30,q:'아르보바이러스에 대한 설명으로 옳은 것을 고르시오.',
+ o:['토가바이러스는 외피를 가진다.','알파바이러스는 전체가 하나의 커다란 단백질로 번역된다.','수컷 모기가 바이러스혈증 척추동물의 혈액을 섭취하여 매개한다.','플라비바이러스는 뎅기열을 유발한다.','토가바이러스는 후기 mRNA 전사·번역을 통해 캡시드 단백질을 만든다.'],a:[0,3,4],
+ x:['O: Toga = gown(외피 O)','X: 하나의 큰 단백질로 번역되는 것은 플라비','X: "암컷" 모기','O: 뎅기바이러스는 플라비바이러스','O: 26S 후기 mRNA → 캡시드(C)·외피단백질']},
+{y:['2024','2023','2022'],p:31,q:'아르보바이러스(arbovirus)인 것을 모두 고르시오.',
+ o:['Poliovirus','Variola virus','일본뇌염 바이러스','황열 바이러스','Influenza virus'],a:[2,3],
+ x:['X: 분변-경구','X: 천연두, 호흡기','O: 모기 매개 뇌염(플라비)','O: 플라비바이러스속, 모기 매개','X: 호흡기']},
+{y:['2024','2023'],p:34,q:'신증후출혈열을 유발하는 미생물에 대한 설명으로 잘못된 것을 고르시오.',
+ o:['그람음성 세균이다.','DNA 바이러스이다.','호흡기로 감염된다.','주 소견은 단백뇨이다.','Hantavax라는 백신이 개발되었다.'],a:[0,1],
+ x:['X: 한탄바이러스(번야바이러스과, 바이러스)','X: RNA 바이러스','O: 등줄쥐 배설물 → 호흡기 감염','O: 진단 – 단백뇨','O: 우리나라에서 개발']},
+{y:['2025','2023'],p:35,q:'인플루엔자 바이러스에 대해 옳지 않은 것을 고르시오.',
+ o:['M 단백질에 의해 A, B, C 등 3개 형으로 구분된다.','인수공통감염이다.','antigenic drift가 세계적인 유행을 일으킨다.','급성 호흡기 질환을 일으킨다.','오셀타미비르는 알약으로 경구 투여한다.'],a:[0,2],
+ x:['X: 노트 기준 A, B, C, D 4개 형','O: 노트 "대변이 예 – 인수공통감염"','X: 세계적 대유행은 shift(대변이), drift는 점돌연변이 누적','O','O: 자나미비르는 흡입'],m:'족보는 답 1개(③)였지만 정리본에 "A, B, C, D 4개 형"으로 형광펜 표시되어 있어 ①도 틀린 보기로 처리했습니다.'},
+{y:['2024'],p:35,r:1,q:'인플루엔자 바이러스에 대해 틀린 것을 1개 고르시오.',
+ o:['외피에 HA와 NA가 4~5:1 비율로 존재한다.','사람과 동물 인플루엔자 유전자가 섞이면 drift가 일어난다.','아만타딘은 M2 단백질을 표적으로 탈피를 억제한다.','사망은 주로 이차적인 세균감염에 의한 것이다.','A형에는 HA 18개, NA 11개 아형이 있다.'],a:[1],
+ x:['O','X: 유전자 재배열 = shift(대변이)','O','O: 상기도 상피 파괴 → 이차 세균감염','O']},
+{y:['2024'],p:37,r:1,q:'볼거리(유행귀밑샘염)에 대한 설명으로 옳은 것을 고르시오.',
+ o:['치유 후에도 반복 재발한다.','귀밑샘(타액선)이 붓는 유행귀밑샘염을 일으킨다.','DNA 바이러스이다.','MMR 혼합 약독화 생백신으로 예방한다.','포르말린 사백신만 있다.'],a:[1,3],
+ x:['X: 평생면역 (반복 감염은 RSV)','O: epidemic parotitis','X: 파라믹소바이러스(RNA)','O','X: 약독화 생백신(MMR)']},
+{y:['2025','2024','2023','2022'],p:37,r:1,q:'홍역에 대해 옳은 것을 고르시오. (3개)',
+ o:['유년기에 발병하는 대표적인 바이러스 감염성 질병이다.','치유 후에도 평생면역이 생기지 않아 반복 감염된다.','구강 내에 코플릭 반점이 나타난다.','MMR 생백신으로 예방한다.','Guarnieri inclusion body가 형성된다.'],a:[0,2,3],
+ x:['O','X: 치유 시 평생면역 (드물게 SSPE로 발전)','O: 중심부가 흰 붉은 반점','O','X: Guarnieri 봉입체는 폭스바이러스(천연두)'],m:'미생물 이름(영어): Measles virus'},
+{y:['2025','2024','2023'],p:38,r:1,q:'풍진에 대한 설명으로 옳은 것을 고르시오.',
+ o:['치유 후 평생면역이 생기지 않는다.','구강 내 코플릭 반점이 특징이다.','임신 초기 감염 시 태아에게 선천성 풍진증후군을 일으킨다.','태어난 아기의 사망률은 100%이다.','DNA 바이러스이다.'],a:[2],
+ x:['X: 치유되면 평생면역','X: 홍역','O: 기형아 출산 가능성 높음, 인공 유산 권유','X: 출생 후 사망률 20%','X: 마토나바이러스과 RNA 바이러스'],m:'족보에 보기가 남아 있지 않아 노트 내용으로 보기를 만들었습니다.'},
+{y:['2022'],p:38,q:'임산부 감염을 통한 선천성 질환을 모두 고르시오.',
+ o:['홍역','사람거대세포바이러스증(HCMV)','성기포진(HSV-2)','풍진','톡소플라스마증'],a:[1,3,4],
+ x:['X','O: 가장 흔한 선천성 바이러스 감염','△: 노트상 "출산 시 산도를 통해 신생아 감염"(주산기 감염)','O: 선천성 풍진증후군','O: 태반감염, 임신 3개월 이내 사산·중추신경장애'],m:'성기포진은 노트상 출산 시 산도 감염이라 제외했습니다. 시험에서 애매하면 교수님 기준을 확인하세요.'},
+{y:['2025','2024','2023'],p:39,q:'RSV에 대해 옳은 것을 고르시오. (2개)',
+ o:['선천적 바이러스 감염이다.','기회감염을 일으킨다.','DNA 바이러스이다.','감기부터 폐렴까지 다양한 호흡기 증상을 나타낸다.','호흡기로 감염된다.'],a:[3,4],
+ x:['X: 선천성 = HCMV','X','X: 뉴모바이러스과 RNA 바이러스','O','O']},
+{y:['2024'],p:39,r:1,q:'니코틴성 아세틸콜린 수용체에 결합하는 바이러스(광견병)의 특징으로 옳은 것을 고르시오.',
+ o:['곤봉 모양이다.','DNA 바이러스이다.','마비형 증상이 나타날 수 있다.','모든 포유류에 병원성을 나타낸다.','동물에 물린 뒤에는 백신이 효과가 없다.'],a:[0,2,3],
+ x:['O: Rhabdo = rod-shaped','X: 랍도바이러스(RNA)','O: 공수병·마비형·광폭형','O','X: 물린 직후 백신 접종 효과 있음']},
+{y:['2025','2024','2023'],p:40,q:'설사를 유발하는 바이러스를 고르시오. (3개)',
+ o:['로타바이러스','Astrovirus','노로바이러스','Poliovirus','Orbivirus'],a:[0,1,2],
+ x:['O: 유아설사 최다 원인','O: 위장관염, 별 모양','O: 칼리시바이러스과 위장염','X: 장내 증식하나 장내 질환X(소아마비)','X: 사람보다 동물에서 병원성']},
+{y:['2025','2024','2023'],p:42,q:'에볼라 바이러스에 대해 옳은 것을 모두 고르시오.',
+ o:['출혈이 있다.','DNA 바이러스이다.','열이 난다.','제4 위험군이다.','인플루엔자 유사 증상이 나타난 후 전염력이 있다.'],a:[0,2,3,4],
+ x:['O: 잇몸 출혈, 혈변','X: 노트 "출혈성 고열, RNA Virus"','O: 38.3도 이상','O: WHO 제4 고위험군','O: 증상 나타내기 전까지는 감염성X → 증상 후 전염'],m:'2024·2023엔 "옳지 않은 것"(답 ②)으로 출제됐습니다.'},
+{y:['2024'],p:43,q:'Human Papillomavirus(HPV)에 대해 옳지 않은 것을 고르시오. (2개)',
+ o:['RNA 바이러스이다.','자궁경부암은 바이러스 감염으로 성관계를 통해 발생한다.','E7을 만들 수 있다.','Rb의 활성을 증가시킨다.','반복·지속적인 바이러스 감염이 암 발생의 위험요소이다.'],a:[0,3],
+ x:['X: 이중가닥 DNA','O','O: E6·E7','X: E6·E7이 p53·Rb 단백질 기능을 "억제"','O']},
+{y:['2025'],p:48,r:1,q:'Guarnieri inclusion body에 대한 설명으로 옳은 것을 고르시오.',
+ o:['핵 안에 형성된다.','홍역 바이러스의 특징이다.','이를 만드는 바이러스는 생화학 전쟁용으로 보관 중이다.','RNA 바이러스가 만든다.','이를 만드는 질병은 아직 전 세계에서 유행 중이다.'],a:[2],
+ x:['X: 세포질 내 (factory)','X: 폭스바이러스(천연두)','O: 미국·러시아 보관, 진피 파괴로 마마자국','X: 폭스바이러스는 DNA 바이러스','X: 1980년 박멸']},
+{y:['2024'],p:48,q:'Variola(천연두 바이러스)에 대해 틀린 것을 1개 고르시오.',
+ o:['가장 작은 바이러스이다.','DNA 바이러스이다.','수포를 동반한 열성질환이다.','호흡기로 전염된다.','smallpox(천연두)를 일으킨다.'],a:[0],
+ x:['X: 폭스바이러스는 가장 큰 바이러스에 속함(노트에 크기 언급은 없음)','O','O','O: 호흡기 흡입 → 상기도 복제','O']},
+{y:['2024'],p:49,q:'A형 간염에 대해 맞는 것을 고르시오. (3개)',
+ o:['혈액으로 감염된다.','만성으로 전환되지 않는다.','유아가 더 위험하다.','RNA 바이러스이다.','열과 황달이 주 증상이다.'],a:[1,3,4],
+ x:['X: 분변-경구','O','X: 소아는 전신증상 가볍고 예후 아주 좋음','O: B형만 DNA','O']},
+{y:['2024','2023','2022'],p:48,q:'간염바이러스에 대한 설명으로 옳은 것을 모두 고르시오.',
+ o:['A형 간염은 혈액을 통해 감염된다.','C형 간염은 분변-경구 경로로 감염된다.','간염 바이러스 중 B형만 DNA 바이러스이다.','소아가 A형 간염에 걸리면 예후가 좋지 않다.','C형 간염 백신은 3번 접종 후 95% 이상이 충분한 항체를 만든다.','D형 간염바이러스는 HBV가 존재해야만 증식할 수 있다.','HBV와 HDV에 동시 감염되었을 때 병의 진행이 더 빠르고 증세도 심하다.'],a:[2,5],
+ x:['X: 분변-경구','X: 수혈·혈액제제·성접촉','O','X: 예후 아주 좋음','X: B형 간염(재조합 HBsAg) 백신 설명','O: 결손바이러스','X: 이미 HBV 감염 후 "중복감염"이 더 빠르고 심함']},
+{y:['2025','2024'],p:52,q:'RNA 바이러스이면서 종양 형성과 관련 있는 것을 고르시오.',
+ o:['Human Immunodeficiency Virus','Human T cell leukemia virus','B형 간염 바이러스','Epstein-Barr Virus','Kaposi\'s sarcoma associated herpesvirus'],a:[1],
+ x:['X: RNA지만 면역억제성 질환','O: 노트 RNA 종양바이러스 = Human T cell leukemia virus','X: DNA 종양바이러스(노트 55쪽)','X: DNA 종양바이러스','X: DNA 종양바이러스']},
+{y:['2022'],p:55,q:'종양 형성 RNA 바이러스를 모두 고르시오.',
+ o:['HIV','Rous sarcoma virus','HTLV','Poliovirus','EBV','Kaposi\'s sarcoma-associated herpesvirus'],a:[1,2],
+ x:['X','O: 레트로바이러스(노트에는 없음)','O','X: RNA지만 종양X','X: DNA','X: DNA']},
+{y:['2024','2023'],p:54,q:'뉴클레오사이드가 아닌 역전사효소 저해제를 고르시오.',
+ o:['Indinavir','AZT','Delavirdine','Saquinavir','Acyclovir'],a:[2],
+ x:['X: 단백질분해효소 억제제','X: 뉴클레오사이드 유사 역전사효소 유도체','O: 비뉴클레오사이드 역전사효소 억제제','X: 단백질분해효소 억제제(노트에는 없음)','X: 항헤르페스제']},
+{y:['2024','2023'],p:57,r:1,q:'공기(호흡기)를 통해 전파되는 바이러스성 질환을 모두 고르시오.',
+ o:['수두','로타바이러스 장염','홍역','A형 간염','인플루엔자'],a:[0,2,4],
+ x:['O','X: 경구','O','X: 경구','O'],m:'족보에 보기가 남아 있지 않아 노트 10-6 내용으로 보기를 만들었습니다.'},
+{y:['2025','2024'],p:58,q:'소아마비 바이러스의 감염경로를 고르시오.',
+ o:['접촉을 통한 감염경로','경구를 통한 감염경로','혈액을 통한 감염경로','공기를 통한 감염경로','동물을 통한 감염경로'],a:[1],
+ x:['X','O: 분변-경구','X','X','X']},
+{y:['2023'],p:59,r:1,q:'진균류에 대한 설명으로 옳은 것을 고르시오.',
+ o:['Candida albicans는 감염 시 효모형과 균사형이 모두 발견된다.','Trichomonas는 생식기 감염을 일으키는 진균이다.','대부분의 이형태성 병원성 진균은 인체 감염 시 효모 형태로 존재한다.','뉴모시스티스는 세포막에 에르고스테롤이 많다.','피하진균증은 정상 피부를 잘 통과한다.'],a:[0,2],
+ x:['O','X: 질편모충은 원충','O','X: 에르고스테롤X','X: 상처 난 부위로 감염']},
+{y:['2025','2024','2023','2022'],p:63,q:'후천성면역결핍증(AIDS) 2차 감염증을 고르시오. (3개)',
+ o:['Pneumocystis jirovecii에 의한 폐렴','Cryptococcus neoformans에 의한 수막염','Mycoplasma pneumoniae에 의한 폐렴','Clostridium에 의한 장염','Candida albicans에 의한 칸디다증'],a:[0,1,4],
+ x:['O: HIV-1 환자 100% 발병','O: AIDS 두 번째로 흔한 진균증','X','X','O: AIDS 첫 번째로 흔한 진균증']},
+{y:['2025','2024'],p:64,q:'이질아메바에 대한 설명 중 옳은 것을 모두 고르시오. (3개)',
+ o:['근족충류를 일반적으로 아메바라고 한다.','생물조건이 불리하면 위족이 돌출된다.','생활사 4기 중 조직 내에서 발견되는 것은 영양체뿐이다.','오염된 물을 통해 들어오며 소장에 가장 많이 존재한다.','설사, 이질이 생기며 점막 및 소수의 적혈구와 함께 변으로 배설된다.'],a:[0,2,4],
+ x:['O(노트에 없음, 족보 답 개수 기준)','X: 불리하면 "낭자" 형성, 위족은 운동','O: 조직 내 = 아메바상 영양체','X: "대장"에 많음','O']},
+{y:['2023','2022'],p:64,q:'이질아메바에 대한 설명 중 옳은 것을 모두 고르시오.',
+ o:['근족충류 대부분은 이질아메바이다.','생물조건이 불리하면 위족이 돌출된다.','Entamoeba histolytica는 대장 내에서 기생한다.','생활사 4기 중 조직 내에서 발견되는 것은 영양체뿐이다.','오염된 물을 통해 들어오며 소장에 가장 많이 존재한다.','설사, 이질이 생기며 점막 및 소수의 적혈구와 함께 변으로 배설된다.'],a:[2,3,5],
+ x:['X','X: 낭자 형성','O: 대장 내 기생체','O','X: 대장','O']},
+{y:['2025','2023'],p:65,q:'원충에 대해 옳지 않은 것을 고르시오.',
+ o:['말라리아 원충은 편모가 있어 운동성이 크다.','Toxoplasma는 선천성 감염이 가능하다.','Trypanosoma gambiense는 하감을 일으킨다.','Toxoplasma gondii는 기회감염을 일으킨다.','Entamoeba lamblia는 대장에 기생하며 아메바성 이질을 일으킨다.'],a:[0,4],
+ x:['X: 편모 언급 없음, 적혈구 내 번식','O: 태반감염','O: 감염 국소에 하감 형성','O: 기회감염성 원충','X: 이름 함정 – 이질 일으키는 건 Entamoeba histolytica, lamblia는 Giardia(십이지장·공장)'],m:'족보상 답 개수는 불확실합니다. 노트 기준 틀린 보기는 ①·⑤ 두 개입니다.'},
+{y:['2024','2022'],p:66,r:1,q:'원충류에 대한 설명으로 옳지 않은 것을 모두 고르시오.',
+ o:['말라리아 원충은 편모를 가지고 활발하게 움직인다.','Toxoplasma gondii는 기회감염성 원충이다.','말라리아 원충은 모기 안에서 무성생식, 인체 내에서 유성생식한다.','감비아 트리파노소마는 아프리카수면병의 병원체이다.','Entamoeba lamblia는 적리(아메바성 이질)를 일으킨다.'],a:[0,2,4],
+ x:['X','O','X: 모기 안 "유성", 인체(적혈구) 내 "무성"','O','X: 이질아메바는 Entamoeba histolytica']},
+];
+
 const UNITS = [
   { id: 'u1', name: '9.4 그람음성균', sub: 'Vibrio · 녹농균 · 레지오넬라 · 헤모필루스 · 캄필로박터 · 헬리코박터' },
   { id: 'u2', name: '9-5 기타 병원성 세균', sub: 'Bacteroides · 매독 · 보렐리아 · 렙토스피라 · 클라미디아' },
@@ -493,12 +679,25 @@ const $ = s => document.querySelector(s);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'm' + (h >>> 0).toString(36); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const N = s => String(s).replace(/[\s·,.()\-:~>]/g, '');
+const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
 
-const BANK = Q.map(([u, p, q, a, d, e]) => ({ u, p, q, a, d, e, id: hash(q + '|' + a) }));
+// 형광펜(족보 중요) 표시: 같은 쪽 형광펜 문장이 정답/해설에 들어 있으면 ⭐
+function isStar(p, text) {
+  const t = N(text);
+  return [p - 1, p, p + 1].some(pg => (HL[pg] || []).some(s => { const k = N(s); return k.length >= 4 && t.includes(k.slice(0, 10)); }));
+}
+const BANK = Q.map(([u, p, q, a, d, e]) => ({ k: 'n', u, p, q, a, d, e, id: hash(q + '|' + a), star: isStar(p, q + a + e) }));
+const JB = J.map(o => ({ k: 'j', ...o, id: 'j' + hash(o.q + o.y.join()) }));
+const ALL = [...BANK, ...JB];
+
 function options(o) {
-  let wrong = Array.isArray(o.d) ? o.d : shuffle(o.d.pool.filter(x => x !== o.a)).slice(0, 4);
+  if (o.k === 'j') return o.o.map((t, i) => ({ t, ok: o.a.includes(i), x: o.x[i] }));
+  const wrong = Array.isArray(o.d) ? o.d : shuffle(o.d.pool.filter(x => x !== o.a)).slice(0, 4);
   return shuffle([o.a, ...wrong]).map(t => ({ t, ok: t === o.a }));
 }
+const srcOf = o => o.k === 'j' ? `족보 ${o.y.join('·')} 기출 · 노트 ${o.p}쪽` : `${UNAME[o.u]} · 노트 ${o.p}쪽`;
+const ansText = o => o.k === 'j' ? o.a.map(i => CIRC[i] + ' ' + o.o[i]).join(' / ') : o.a;
 
 const KEY = 'micro_quiz_wrong_v2';
 let MEM = {};
@@ -509,83 +708,107 @@ let S = null;
 const show = id => { document.querySelectorAll('.screen').forEach(e => e.hidden = true); $('#' + id).hidden = false; window.scrollTo(0, 0); };
 
 $('#unitChips').innerHTML = UNITS.map(u => {
-  const n = BANK.filter(o => o.u === u.id).length;
-  return `<label class="unit"><input type="checkbox" name="u" value="${u.id}" checked><span><b>${u.name}</b> <em>${n}문항</em><small>${u.sub}</small></span></label>`;
+  const n = BANK.filter(o => o.u === u.id).length, s = BANK.filter(o => o.u === u.id && o.star).length;
+  return `<label class="unit"><input type="checkbox" name="u" value="${u.id}" checked><span><b>${u.name}</b> <em>${n}문항 · ⭐${s}</em><small>${u.sub}</small></span></label>`;
 }).join('');
 
-const filtered = () => { const us = [...document.querySelectorAll('[name=u]:checked')].map(e => e.value); return BANK.filter(o => us.includes(o.u)); };
+const filtered = () => {
+  const us = [...document.querySelectorAll('[name=u]:checked')].map(e => e.value), so = $('#starOnly').checked;
+  return BANK.filter(o => us.includes(o.u) && (!so || o.star));
+};
 function updateCount() {
-  document.querySelectorAll('.chips label, .unit').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  document.querySelectorAll('.unit, .chk').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
   const n = filtered().length;
   $('#poolCount').textContent = n; $('#startBtn').disabled = !n;
-  const W = loadW(); const wn = BANK.filter(o => W[o.id]).length;
+  const W = loadW(); const wn = ALL.filter(o => W[o.id]).length;
   $('#wrongCount').textContent = wn; $('#wrongBtn').disabled = !wn;
 }
 
 function start(list, mode) {
-  const n = $('#num').value;
-  let qs = $('#order').value === 'seq' && mode !== 'wrong'
-    ? list.slice().sort((a, b) => a.u.localeCompare(b.u) || a.p - b.p) : shuffle(list);
-  if (n !== 'all' && mode !== 'wrong') qs = qs.slice(0, +n);
+  let qs;
+  if (mode === 'jokbo') qs = $('#jorder').value === 'freq' ? shuffle(list).sort((a, b) => b.y.length - a.y.length) : shuffle(list);
+  else if (mode === 'wrong') qs = shuffle(list);
+  else {
+    const n = $('#num').value;
+    qs = $('#order').value === 'seq' ? list.slice().sort((a, b) => a.u.localeCompare(b.u) || a.p - b.p) : shuffle(list);
+    if (n !== 'all') qs = qs.slice(0, +n);
+  }
   S = { qs, i: 0, score: 0, wrongs: [], mode };
   show('quiz'); render();
 }
 
 function render() {
   const o = S.qs[S.i];
-  S.opts = options(o); S.answered = false;
+  S.opts = options(o); S.answered = false; S.sel = new Set();
   $('#prog').textContent = `${S.i + 1} / ${S.qs.length}`;
   $('#bar').style.width = (S.i / S.qs.length * 100) + '%';
   $('#scoreNow').textContent = `정답 ${S.score}`;
-  $('#tags').innerHTML = `<span class="tag">${UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span>` +
-    (S.mode === 'wrong' ? `<span class="tag t-w">오답 ${loadW()[o.id]?.c || 1}회</span>` : '');
-  $('#qtext').textContent = o.q;
+  const W = loadW();
+  $('#tags').innerHTML = (o.k === 'j'
+    ? `<span class="tag t-j">족보 ${o.y.length}회 출제</span><span class="tag ghost">${o.y.join('·')}</span><span class="tag ghost">노트 ${o.p}쪽</span>` + (o.r ? '<span class="tag ghost">보기 일부 재구성</span>' : '')
+    : `<span class="tag">${UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span>` + (o.star ? '<span class="tag t-s">⭐ 족보 중요</span>' : ''))
+    + (W[o.id] ? `<span class="tag t-w">오답 ${W[o.id].c}회</span>` : '');
+  $('#qtext').innerHTML = esc(o.q) + (o.k === 'j' ? ` <span class="cnt">(답 ${o.a.length}개)</span>` : '');
   $('#opts').innerHTML = S.opts.map((op, k) => `<button class="opt" data-k="${k}"><span class="num">${k + 1}</span><span>${esc(op.t)}</span></button>`).join('');
-  document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.k));
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => o.k === 'j' ? toggle(+b.dataset.k) : answer([+b.dataset.k]));
+  $('#submitBtn').hidden = o.k !== 'j'; $('#submitBtn').disabled = true;
   $('#feedback').hidden = true; $('#nextBtn').hidden = true;
 }
+function toggle(k) {
+  if (S.answered) return;
+  S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k);
+  document.querySelectorAll('.opt').forEach((b, j) => b.classList.toggle('sel', S.sel.has(j)));
+  $('#submitBtn').disabled = !S.sel.size;
+  $('#submitBtn').textContent = `채점하기 (${S.sel.size}개 선택)`;
+}
 
-function answer(k) {
+function answer(picks) {
   if (S.answered) return; S.answered = true;
-  const o = S.qs[S.i], op = S.opts[k], btns = [...document.querySelectorAll('.opt')];
-  S.opts.forEach((x, j) => { if (x.ok) btns[j].classList.add('right'); btns[j].disabled = true; });
+  const o = S.qs[S.i], btns = [...document.querySelectorAll('.opt')];
+  S.opts.forEach((x, j) => { if (x.ok) btns[j].classList.add('right'); else if (picks.includes(j)) btns[j].classList.add('wrong'); btns[j].classList.remove('sel'); btns[j].disabled = true; });
+  const correctIdx = S.opts.map((x, j) => x.ok ? j : -1).filter(j => j >= 0);
+  const ok = picks.length === correctIdx.length && picks.every(j => S.opts[j].ok);
   const W = loadW(); let msg;
-  if (op.ok) {
+  const ansLabel = correctIdx.map(j => (j + 1) + '번').join(', ');
+  if (ok) {
     S.score++;
     if (S.mode === 'wrong' && W[o.id]) { delete W[o.id]; msg = '정답! 오답노트에서 지웠어요.'; } else msg = '정답!';
     $('#feedback').className = 'fb ok';
   } else {
-    btns[k].classList.add('wrong');
     W[o.id] = { c: (W[o.id]?.c || 0) + 1, t: Date.now() };
-    S.wrongs.push({ o, pick: op.t });
-    msg = `오답 — 정답은 ${S.opts.findIndex(x => x.ok) + 1}번. 오답노트에 저장했어요.`;
+    S.wrongs.push({ o, pick: picks.map(j => S.opts[j].t).join(' / ') });
+    msg = `오답 — 정답은 ${ansLabel}. 오답노트에 저장했어요.`;
     $('#feedback').className = 'fb no';
   }
   saveW(W);
-  $('#feedback').innerHTML = `<b>${msg}</b><div class="exp">${esc(o.e)}</div><div class="src">출처: ${UNAME[o.u]} · 노트 ${o.p}쪽</div>`;
-  $('#feedback').hidden = false; $('#nextBtn').hidden = false;
+  const body = o.k === 'j'
+    ? `<ul class="xlist">${S.opts.map((x, j) => `<li class="${x.ok ? 'a' : ''}"><b>${j + 1}</b> ${esc(x.x)}</li>`).join('')}</ul>` + (o.m ? `<div class="memo">📌 ${esc(o.m)}</div>` : '')
+    : `<div class="exp">${esc(o.e)}</div>`;
+  $('#feedback').innerHTML = `<b>${msg}</b>${body}<div class="src">출처: ${srcOf(o)}</div>`;
+  $('#feedback').hidden = false; $('#nextBtn').hidden = false; $('#submitBtn').hidden = true;
   $('#nextBtn').textContent = S.i + 1 < S.qs.length ? '다음 문제 →' : '결과 보기';
   $('#scoreNow').textContent = `정답 ${S.score}`;
 }
 const next = () => { if (S.i + 1 < S.qs.length) { S.i++; render(); } else finish(); };
 
+const expOf = o => o.k === 'j' ? o.o.map((t, i) => `${CIRC[i]} ${o.x[i]}`).join('<br>') + (o.m ? `<br>📌 ${esc(o.m)}` : '') : esc(o.e);
 function finish() {
   const n = S.qs.length;
   $('#resScore').textContent = `${S.score} / ${n}`;
   $('#resPct').textContent = `${Math.round(S.score / n * 100)}점`;
   $('#resList').innerHTML = S.wrongs.length ? S.wrongs.map(w => `
     <div class="card wcard"><div class="wq">${esc(w.o.q)}</div>
-    <div class="wa">내 답: <s>${esc(w.pick)}</s></div><div class="wa ok">정답: <b>${esc(w.o.a)}</b></div>
-    <div class="exp">${esc(w.o.e)}</div><div class="src">${UNAME[w.o.u]} · 노트 ${w.o.p}쪽</div></div>`).join('')
+    <div class="wa">내 답: <s>${esc(w.pick)}</s></div><div class="wa ok">정답: <b>${esc(ansText(w.o))}</b></div>
+    <div class="exp">${expOf(w.o)}</div><div class="src">${srcOf(w.o)}</div></div>`).join('')
     : '<p class="muted">틀린 문제가 없어요 🎉</p>';
   show('result'); updateCount();
 }
 
 function renderNote() {
   const W = loadW();
-  const items = BANK.filter(o => W[o.id]).sort((a, b) => W[b.id].c - W[a.id].c || a.u.localeCompare(b.u) || a.p - b.p);
-  $('#noteList').innerHTML = items.length ? items.map(o => `<div class="card wcard"><div class="row"><span class="tag">${UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span><span class="tag t-w">${W[o.id].c}회 틀림</span><button class="x" data-id="${o.id}" title="삭제">✕</button></div>
-    <div class="wq">${esc(o.q)}</div><div class="wa ok">정답: <b>${esc(o.a)}</b></div><div class="exp">${esc(o.e)}</div></div>`).join('')
+  const items = ALL.filter(o => W[o.id]).sort((a, b) => W[b.id].c - W[a.id].c || a.p - b.p);
+  $('#noteList').innerHTML = items.length ? items.map(o => `<div class="card wcard"><div class="row"><span class="tag ${o.k === 'j' ? 't-j' : ''}">${o.k === 'j' ? '족보 기출' : UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span><span class="tag t-w">${W[o.id].c}회 틀림</span><button class="x" data-id="${o.id}" title="삭제">✕</button></div>
+    <div class="wq">${esc(o.q)}</div><div class="wa ok">정답: <b>${esc(ansText(o))}</b></div><div class="exp">${expOf(o)}</div></div>`).join('')
     : '<p class="muted">오답노트가 비어 있어요.</p>';
   document.querySelectorAll('.x').forEach(b => b.onclick = () => { const W = loadW(); delete W[b.dataset.id]; saveW(W); renderNote(); updateCount(); });
   $('#noteSolve').disabled = !items.length;
@@ -595,19 +818,25 @@ function renderNote() {
 document.querySelectorAll('input').forEach(e => e.addEventListener('change', updateCount));
 $('#allBtn').onclick = () => { const all = [...document.querySelectorAll('[name=u]')]; const v = !all.every(e => e.checked); all.forEach(e => e.checked = v); updateCount(); };
 $('#startBtn').onclick = () => start(filtered(), 'normal');
-const startWrong = () => { const W = loadW(); start(BANK.filter(o => W[o.id]), 'wrong'); };
+$('#jokboBtn').onclick = () => start(JB, 'jokbo');
+const startWrong = () => { const W = loadW(); start(ALL.filter(o => W[o.id]), 'wrong'); };
 $('#wrongBtn').onclick = startWrong; $('#noteSolve').onclick = startWrong;
 $('#noteBtn').onclick = renderNote; $('#resNote').onclick = renderNote;
 $('#noteClear').onclick = () => { let ok = true; try { ok = confirm('오답노트를 모두 지울까요?'); } catch {} if (ok) { saveW({}); renderNote(); updateCount(); } };
 $('#nextBtn').onclick = next;
+$('#submitBtn').onclick = () => answer([...S.sel]);
 document.querySelectorAll('.home').forEach(b => b.onclick = () => { show('setup'); updateCount(); });
 $('#quitBtn').onclick = () => { const done = S.i + (S.answered ? 1 : 0); if (!done) { show('setup'); updateCount(); return; } S.qs = S.qs.slice(0, done); finish(); };
 document.addEventListener('keydown', e => {
-  if ($('#quiz').hidden) return;
-  if (/^[1-5]$/.test(e.key) && !S.answered) answer(+e.key - 1);
+  if ($('#quiz').hidden || !S) return;
+  const o = S.qs[S.i];
+  if (/^[1-9]$/.test(e.key) && !S.answered && +e.key <= S.opts.length) o.k === 'j' ? toggle(+e.key - 1) : answer([+e.key - 1]);
+  else if (e.key === 'Enter' && !S.answered && o.k === 'j' && S.sel.size) answer([...S.sel]);
   else if ((e.key === 'Enter' || e.key === ' ') && S.answered) { e.preventDefault(); next(); }
 });
 $('#total').textContent = BANK.length;
+$('#jCount').textContent = JB.length;
+$('#starTotal').textContent = BANK.filter(o => o.star).length;
 updateCount();
 
 </script>
