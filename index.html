@@ -78,6 +78,7 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
 .memo{font-size:13.5px;background:#fff7d6;border-radius:8px;padding:8px 10px;margin-top:6px}
 .jcard{border:2px solid #cfc7ff;background:#faf9ff}
 .vcard{border:2px solid #b9dfc6;background:#f6fbf7}
+.rmBtn{display:block;margin-top:10px;width:100%}
 </style>
 </head>
 <body>
@@ -138,7 +139,7 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
 <section id="note" class="screen" hidden>
   <div class="card">
     <h2>오답노트</h2>
-    <p class="hint">틀린 횟수가 많은 순으로 정렬됩니다. "오답만 풀기"에서 맞히면 자동으로 빠집니다.</p>
+    <p class="hint">틀린 횟수가 많은 순으로 정렬됩니다. 맞혀도 자동으로 빠지지 않아요. 외운 문제는 ✕ 버튼이나 풀이 화면의 "오답노트에서 빼기"로 직접 빼세요.</p>
     <div class="actions"><button class="btn" id="noteSolve">오답만 풀기</button><button class="btn alt home">처음으로</button><button class="btn warn" id="noteClear">전체 삭제</button></div>
   </div>
   <div id="noteList"></div>
@@ -811,7 +812,7 @@ function answer(picks) {
   const ansLabel = correctIdx.map(j => (j + 1) + '번').join(', ');
   if (ok) {
     S.score++;
-    if (S.mode === 'wrong' && W[o.id]) { delete W[o.id]; msg = '정답! 오답노트에서 지웠어요.'; } else msg = '정답!';
+    msg = '정답!';
     $('#feedback').className = 'fb ok';
   } else {
     W[o.id] = { c: (W[o.id]?.c || 0) + 1, t: Date.now() };
@@ -823,7 +824,9 @@ function answer(picks) {
   const body = o.k === 'j'
     ? `<ul class="xlist">${S.opts.map((x, j) => `<li class="${x.ok ? 'a' : ''}"><b>${j + 1}</b> ${esc(x.x)}</li>`).join('')}</ul>` + (o.m ? `<div class="memo">📌 ${esc(o.m)}</div>` : '')
     : `<div class="exp">${esc(o.e)}</div>`;
-  $('#feedback').innerHTML = `<b>${msg}</b>${body}<div class="src">출처: ${srcOf(o)}</div>`;
+  $('#feedback').innerHTML = `<b>${msg}</b>${body}<div class="src">출처: ${srcOf(o)}</div>` +
+    (W[o.id] ? `<button class="btn small alt rmBtn" id="rmBtn">✓ 이제 알아요 · 오답노트에서 빼기</button>` : '');
+  if (W[o.id]) $('#rmBtn').onclick = () => { const W2 = loadW(); delete W2[o.id]; saveW(W2); $('#rmBtn').textContent = '오답노트에서 뺐어요'; $('#rmBtn').disabled = true; };
   $('#feedback').hidden = false; $('#nextBtn').hidden = false; $('#submitBtn').hidden = true;
   $('#nextBtn').textContent = S.i + 1 < S.qs.length ? '다음 문제 →' : '결과 보기';
   $('#scoreNow').textContent = `정답 ${S.score}`;
