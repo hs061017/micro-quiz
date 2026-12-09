@@ -79,6 +79,13 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
 .jcard{border:2px solid #cfc7ff;background:#faf9ff}
 .vcard{border:2px solid #b9dfc6;background:#f6fbf7}
 .rmBtn{display:block;margin-top:10px;width:100%}
+.qcard{position:relative}
+.qcard #tags{padding-right:110px}
+.favbtn{position:absolute;top:12px;right:12px;border:1.5px solid #e3c35a;background:#fff;color:#a07800;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.favbtn.on{background:#ffd84d;border-color:#e0b400;color:#5a4300}
+.btn.fav{background:#e0b400;color:#fff}
+.btn.fav:disabled{opacity:.45}
+.fx{color:#e0b400;font-size:18px}
 </style>
 </head>
 <body>
@@ -113,12 +120,17 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
     <button class="btn alt" id="wrongBtn">오답만 풀기 (<span id="wrongCount">0</span>)</button>
     <button class="btn alt" id="noteBtn">오답노트 보기</button>
   </div>
+  <div class="actions" style="margin-top:10px">
+    <button class="btn fav" id="favSolveBtn">★ 즐겨찾기 풀기 (<span id="favCount">0</span>)</button>
+    <button class="btn alt" id="favViewBtn">즐겨찾기 모아보기</button>
+  </div>
   <p class="hint" style="text-align:center;margin-top:14px">키보드: 1–5로 선택, Enter로 다음 문제 · 오답노트는 이 브라우저에 저장됩니다</p>
 </section>
 <section id="quiz" class="screen" hidden>
   <div class="top"><span id="prog"></span><span id="scoreNow"></span><button class="btn small alt" id="quitBtn">그만하기</button></div>
   <div class="barw"><div id="bar"></div></div>
-  <div class="card">
+  <div class="card qcard">
+    <button class="favbtn" id="favBtn">☆ 즐겨찾기</button>
     <div id="tags"></div>
     <div id="qtext"></div>
     <div id="opts"></div>
@@ -143,6 +155,14 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
     <div class="actions"><button class="btn" id="noteSolve">오답만 풀기</button><button class="btn alt home">처음으로</button><button class="btn warn" id="noteClear">전체 삭제</button></div>
   </div>
   <div id="noteList"></div>
+</section>
+<section id="fav" class="screen" hidden>
+  <div class="card">
+    <h2>★ 즐겨찾기</h2>
+    <p class="hint">문제 풀 때 오른쪽 위 ☆를 누르면 여기 모여요. ★를 누르면 해제돼요.</p>
+    <div class="actions"><button class="btn fav" id="favSolve">즐겨찾기 풀기</button><button class="btn alt home">처음으로</button><button class="btn warn" id="favClear">전체 해제</button></div>
+  </div>
+  <div id="favList"></div>
 </section>
 </main>
 <script>
@@ -744,6 +764,10 @@ let MEM = {};
 const loadW = () => { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : { ...MEM }; } catch { return { ...MEM }; } };
 const saveW = w => { MEM = { ...w }; try { localStorage.setItem(KEY, JSON.stringify(w)); } catch {} };
 
+const FKEY = 'micro_quiz_fav_v1'; let FMEM = {};
+const loadF = () => { try { const v = localStorage.getItem(FKEY); return v ? JSON.parse(v) : { ...FMEM }; } catch { return { ...FMEM }; } };
+const saveF = f => { FMEM = { ...f }; try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch {} };
+const favBtnSet = id => { const on = !!loadF()[id]; const b = $('#favBtn'); b.textContent = on ? '★ 즐겨찾기됨' : '☆ 즐겨찾기'; b.classList.toggle('on', on); };
 let S = null;
 const show = id => { document.querySelectorAll('.screen').forEach(e => e.hidden = true); $('#' + id).hidden = false; window.scrollTo(0, 0); };
 
@@ -762,12 +786,14 @@ function updateCount() {
   $('#poolCount').textContent = n; $('#startBtn').disabled = !n;
   const W = loadW(); const wn = ALL.filter(o => W[o.id]).length;
   $('#wrongCount').textContent = wn; $('#wrongBtn').disabled = !wn;
+  const F = loadF(); const fn = ALL.filter(o => F[o.id]).length;
+  $('#favCount').textContent = fn; $('#favSolveBtn').disabled = !fn;
 }
 
 function start(list, mode) {
   let qs;
   if (mode === 'jokbo') qs = $('#jorder').value === 'freq' ? shuffle(list).sort((a, b) => b.y.length - a.y.length) : shuffle(list);
-  else if (mode === 'wrong' || mode === 'vir') qs = shuffle(list);
+  else if (mode === 'wrong' || mode === 'vir' || mode === 'fav') qs = shuffle(list);
   else {
     const n = $('#num').value;
     qs = $('#order').value === 'seq' ? list.slice().sort((a, b) => a.u.localeCompare(b.u) || a.p - b.p) : shuffle(list);
@@ -791,6 +817,7 @@ function render() {
   $('#qtext').innerHTML = esc(o.k === 'j' ? o.q.replace(/\s*\((답\s*)?\d개\)/, '') : o.q) + (o.k === 'j' ? ` <span class="cnt">(답 ${o.a.length}개)</span>` : '');
   $('#opts').innerHTML = S.opts.map((op, k) => `<button class="opt" data-k="${k}"><span class="num">${k + 1}</span><span>${esc(op.t)}</span></button>`).join('');
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => o.k === 'j' ? toggle(+b.dataset.k) : answer([+b.dataset.k]));
+  favBtnSet(o.id);
   $('#submitBtn').hidden = o.k !== 'j'; $('#submitBtn').disabled = true;
   $('#feedback').hidden = true; $('#nextBtn').hidden = true;
 }
@@ -846,13 +873,24 @@ function finish() {
   show('result'); updateCount();
 }
 
+const tagOf = o => `<span class="tag ${o.k === 'j' ? 't-j' : ''}">${o.k === 'j' ? '족보 기출' : UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span>`;
+function renderFav() {
+  const F = loadF();
+  const items = ALL.filter(o => F[o.id]).sort((a, b) => F[b.id] - F[a.id]);
+  $('#favList').innerHTML = items.length ? items.map(o => `<div class="card wcard"><div class="row">${tagOf(o)}<button class="x fx" data-id="${o.id}" title="즐겨찾기 해제">★</button></div>
+    <div class="wq">${esc(o.q)}</div><div class="wa ok">정답: <b>${esc(ansText(o))}</b></div><div class="exp">${expOf(o)}</div></div>`).join('')
+    : '<p class="muted">즐겨찾기한 문제가 없어요. 문제 풀 때 오른쪽 위 ☆를 눌러 추가하세요.</p>';
+  document.querySelectorAll('.fx').forEach(b => b.onclick = () => { const F = loadF(); delete F[b.dataset.id]; saveF(F); renderFav(); updateCount(); });
+  $('#favSolve').disabled = !items.length;
+  show('fav');
+}
 function renderNote() {
   const W = loadW();
   const items = ALL.filter(o => W[o.id]).sort((a, b) => W[b.id].c - W[a.id].c || a.p - b.p);
   $('#noteList').innerHTML = items.length ? items.map(o => `<div class="card wcard"><div class="row"><span class="tag ${o.k === 'j' ? 't-j' : ''}">${o.k === 'j' ? '족보 기출' : UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span><span class="tag t-w">${W[o.id].c}회 틀림</span><button class="x" data-id="${o.id}" title="삭제">✕</button></div>
     <div class="wq">${esc(o.q)}</div><div class="wa ok">정답: <b>${esc(ansText(o))}</b></div><div class="exp">${expOf(o)}</div></div>`).join('')
     : '<p class="muted">오답노트가 비어 있어요.</p>';
-  document.querySelectorAll('.x').forEach(b => b.onclick = () => { const W = loadW(); delete W[b.dataset.id]; saveW(W); renderNote(); updateCount(); });
+  document.querySelectorAll('#noteList .x').forEach(b => b.onclick = () => { const W = loadW(); delete W[b.dataset.id]; saveW(W); renderNote(); updateCount(); });
   $('#noteSolve').disabled = !items.length;
   show('note');
 }
@@ -867,6 +905,10 @@ $('#wrongBtn').onclick = startWrong; $('#noteSolve').onclick = startWrong;
 $('#noteBtn').onclick = renderNote; $('#resNote').onclick = renderNote;
 $('#noteClear').onclick = () => { let ok = true; try { ok = confirm('오답노트를 모두 지울까요?'); } catch {} if (ok) { saveW({}); renderNote(); updateCount(); } };
 $('#nextBtn').onclick = next;
+$('#favBtn').onclick = () => { const id = S.qs[S.i].id, F = loadF(); if (F[id]) delete F[id]; else F[id] = Date.now(); saveF(F); favBtnSet(id); };
+const startFav = () => { const F = loadF(); start(ALL.filter(o => F[o.id]), 'fav'); };
+$('#favSolveBtn').onclick = startFav; $('#favSolve').onclick = startFav; $('#favViewBtn').onclick = renderFav;
+$('#favClear').onclick = () => { let ok = true; try { ok = confirm('즐겨찾기를 모두 지울까요?'); } catch {} if (ok) { saveF({}); renderFav(); updateCount(); } };
 $('#submitBtn').onclick = () => answer([...S.sel]);
 document.querySelectorAll('.home').forEach(b => b.onclick = () => { show('setup'); updateCount(); });
 $('#quitBtn').onclick = () => { const done = S.i + (S.answered ? 1 : 0); if (!done) { show('setup'); updateCount(); return; } S.qs = S.qs.slice(0, done); finish(); };
