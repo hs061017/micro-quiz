@@ -748,7 +748,7 @@ function render() {
     ? `<span class="tag t-j">족보 ${o.y.length}회 출제</span><span class="tag ghost">${o.y.join('·')}</span><span class="tag ghost">노트 ${o.p}쪽</span>` + (o.r ? '<span class="tag ghost">보기 일부 재구성</span>' : '')
     : `<span class="tag">${UNAME[o.u]}</span><span class="tag ghost">노트 ${o.p}쪽</span>` + (o.star ? '<span class="tag t-s">⭐ 족보 중요</span>' : ''))
     + (W[o.id] ? `<span class="tag t-w">오답 ${W[o.id].c}회</span>` : '');
-  $('#qtext').innerHTML = esc(o.q) + (o.k === 'j' ? ` <span class="cnt">(답 ${o.a.length}개)</span>` : '');
+  $('#qtext').innerHTML = esc(o.k === 'j' ? o.q.replace(/\s*\((답\s*)?\d개\)/, '') : o.q) + (o.k === 'j' ? ` <span class="cnt">(답 ${o.a.length}개)</span>` : '');
   $('#opts').innerHTML = S.opts.map((op, k) => `<button class="opt" data-k="${k}"><span class="num">${k + 1}</span><span>${esc(op.t)}</span></button>`).join('');
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => o.k === 'j' ? toggle(+b.dataset.k) : answer([+b.dataset.k]));
   $('#submitBtn').hidden = o.k !== 'j'; $('#submitBtn').disabled = true;
