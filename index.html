@@ -77,6 +77,7 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
 .xlist b{display:inline-block;width:20px}
 .memo{font-size:13.5px;background:#fff7d6;border-radius:8px;padding:8px 10px;margin-top:6px}
 .jcard{border:2px solid #cfc7ff;background:#faf9ff}
+.vcard{border:2px solid #b9dfc6;background:#f6fbf7}
 </style>
 </head>
 <body>
@@ -88,6 +89,11 @@ select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size
     <p class="hint">실제 시험처럼 복수 정답(답 개수 표시)으로 풀어요. 정답은 최종 정리본 기준이고, 보기마다 O/X 해설이 나옵니다.</p>
     <div class="row"><label>순서 <select id="jorder"><option value="freq">많이 나온 순</option><option value="rand">랜덤</option></select></label>
     <button class="btn" id="jokboBtn">족보 문제 풀기</button></div>
+  </div>
+  <div class="card vcard">
+    <h2>🧬 RNA / DNA 구분 퀴즈</h2>
+    <p class="hint">노트에 나온 바이러스 <b id="vCount"></b>개(RNA <span id="vR"></span> · DNA <span id="vD"></span>)를 하나씩 보고 RNA인지 DNA인지 고르세요. 틀리면 오답노트에 저장돼요.</p>
+    <button class="btn" id="virBtn">구분 퀴즈 시작</button>
   </div>
   <div class="card">
     <div class="h2row"><h2>① 범위 (단원)</h2><button class="linkbtn" id="allBtn">전체 선택/해제</button></div>
@@ -643,6 +649,59 @@ const J = [
  x:['X','O','X: 모기 안 "유성", 인체(적혈구) 내 "무성"','O','X: 이질아메바는 Entamoeba histolytica']},
 ];
 
+// RNA / DNA 구분 퀴즈: [이름, 'RNA'|'DNA', 과·특징, 쪽]
+const VIR = [
+['폴리오바이러스(Poliovirus)','RNA','피코르나바이러스과 · 엔테로바이러스',29],
+['콕사키바이러스(Coxsackie virus)','RNA','피코르나바이러스과 · 엔테로바이러스',30],
+['리노바이러스(Rhinovirus)','RNA','피코르나바이러스과 · 감기',30],
+['피코르나바이러스과(Picornaviridae)','RNA','단일가닥 (+) RNA',28],
+['토가바이러스과(Togaviridae)','RNA','알파바이러스 · 외피 O',30],
+['알파바이러스(Alphavirus)','RNA','토가바이러스과 · 아르보',31],
+['플라비바이러스과(Flaviviridae)','RNA','아르보바이러스',31],
+['황열 바이러스(Yellow fever virus)','RNA','플라비바이러스속 · 모기',32],
+['뎅기바이러스(Dengue virus)','RNA','플라비바이러스 · 뎅기열',32],
+['일본뇌염 바이러스','RNA','플라비바이러스 · 모기 (족보)',32],
+['한탄바이러스(Hantaan virus)','RNA','번야바이러스과 · 신증후출혈열',34],
+['번야바이러스과(Bunyaviridae)','RNA','한탄바이러스',34],
+['코로나바이러스(Coronavirus, CoV)','RNA','코로나바이러스과',33],
+['인플루엔자 바이러스(Influenza virus)','RNA','오르쏘믹소바이러스과 · 분절 RNA',35],
+['오르쏘믹소바이러스과(Orthomyxoviridae)','RNA','인플루엔자 · RNA 분절',35],
+['파라믹소바이러스과(Paramyxoviridae)','RNA','볼거리·홍역 · RNA 분절X',37],
+['유행귀밑샘염 바이러스(Mumps virus, 볼거리)','RNA','파라믹소바이러스과',37],
+['홍역 바이러스(Measles virus)','RNA','파라믹소바이러스과',37],
+['풍진 바이러스(Rubella virus)','RNA','마토나바이러스과',38],
+['호흡기 세포융합 바이러스(RSV)','RNA','뉴모바이러스과',38],
+['광견병 바이러스(Rabies virus)','RNA','랍도바이러스과 · 곤봉형',39],
+['로타바이러스(Rotavirus)','RNA','레오바이러스과 · 이중가닥 RNA',40],
+['오르비바이러스(Orbivirus)','RNA','레오바이러스과',40],
+['레오바이러스과(Reoviridae)','RNA','로타·오르비',40],
+['아스트로바이러스(Astrovirus)','RNA','아스트로바이러스과 · 설사',41],
+['노로바이러스(Norovirus)','RNA','칼리시바이러스과 · 위장염',41],
+['칼리시바이러스과(Caliciviridae)','RNA','노로바이러스',41],
+['에볼라 바이러스(Ebola virus)','RNA','필로바이러스과 · 출혈성 고열',42],
+['필로바이러스과(Filoviridae)','RNA','에볼라',41],
+['아데노바이러스(Adenovirus)','DNA','아데노바이러스과 · 핵에서 복제',43],
+['인유두종바이러스(HPV)','DNA','파포바바이러스과 · 이중가닥 DNA',43],
+['파포바바이러스과(Papovaviridae)','DNA','HPV',43],
+['헤르페스바이러스과(Herpesviridae)','DNA','외피가 있는 DNA 바이러스',44],
+['단순헤르페스바이러스(HSV-1, HSV-2)','DNA','헤르페스바이러스과',44],
+['수두대상포진 바이러스(VZV)','DNA','헤르페스바이러스과',45],
+['엡스타인바 바이러스(EBV)','DNA','헤르페스바이러스과 · DNA 종양바이러스',46],
+['사람 거대세포 바이러스(HCMV)','DNA','헤르페스바이러스과 · 선천성 감염',47],
+['카포시 육종 헤르페스바이러스(KSHV, HHV-8)','DNA','헤르페스바이러스과 · DNA 종양바이러스',55],
+['천연두 바이러스(Variola virus)','DNA','폭스바이러스과 · Guarnieri 봉입체',48],
+['폭스바이러스과(Poxviridae)','DNA','천연두',48],
+['A형 간염 바이러스(HAV)','RNA','피코르나바이러스과 · B형만 DNA',49],
+['B형 간염 바이러스(HBV)','DNA','간염 바이러스 중 유일한 DNA · 역전사효소 보유',49],
+['C형 간염 바이러스(HCV)','RNA','단일가닥 (+) RNA',50],
+['D형 간염 바이러스(HDV)','RNA','결손바이러스 · B형만 DNA',49],
+['E형 간염 바이러스(HEV)','RNA','B형만 DNA',49],
+['G형 간염 바이러스','RNA','HCV와 유사',51],
+['사람 T세포 백혈병 바이러스(HTLV)','RNA','레트로바이러스과 · RNA 종양바이러스',52],
+['사람면역결핍바이러스(HIV)','RNA','레트로바이러스과',52],
+['레트로바이러스과(Retroviridae)','RNA','역전사효소 · HTLV·HIV',52],
+];
+
 const UNITS = [
   { id: 'u1', name: '9.4 그람음성균', sub: 'Vibrio · 녹농균 · 레지오넬라 · 헤모필루스 · 캄필로박터 · 헬리코박터' },
   { id: 'u2', name: '9-5 기타 병원성 세균', sub: 'Bacteroides · 매독 · 보렐리아 · 렙토스피라 · 클라미디아' },
@@ -652,7 +711,7 @@ const UNITS = [
   { id: 'u6', name: '11장 병원성 진균', sub: '표재성 ~ 기회성 진균증' },
   { id: 'u7', name: '12-2 원충학', sub: '이질아메바 · 말라리아 · 톡소 · 편모충' },
 ];
-const UNAME = Object.fromEntries(UNITS.map(u => [u.id, u.name]));
+const UNAME = Object.fromEntries(UNITS.map(u => [u.id, u.name])); UNAME.v = 'RNA/DNA 구분';
 const $ = s => document.querySelector(s);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'm' + (h >>> 0).toString(36); };
@@ -667,9 +726,11 @@ function isStar(p, text) {
 }
 const BANK = Q.map(([u, p, q, a, d, e]) => ({ k: 'n', u, p, q, a, d, e, id: hash(q + '|' + a), star: isStar(p, q + a + e) }));
 const JB = J.map(o => ({ k: 'j', ...o, id: 'j' + hash(o.q + o.y.join()) }));
-const ALL = [...BANK, ...JB];
+const VB = VIR.map(([n, t, f, p]) => ({ k: 'v', u: 'v', p, q: `「${n}」의 유전체는?`, a: t + ' 바이러스', e: `${n} → ${t} 바이러스 (${f})`, id: 'v' + hash(n) }));
+const ALL = [...BANK, ...JB, ...VB];
 
 function options(o) {
+  if (o.k === 'v') return ['RNA 바이러스', 'DNA 바이러스'].map(t => ({ t, ok: t === o.a }));
   if (o.k === 'j') return o.o.map((t, i) => ({ t, ok: o.a.includes(i), x: o.x[i] }));
   const wrong = Array.isArray(o.d) ? o.d : shuffle(o.d.pool.filter(x => x !== o.a)).slice(0, 4);
   return shuffle([o.a, ...wrong]).map(t => ({ t, ok: t === o.a }));
@@ -705,7 +766,7 @@ function updateCount() {
 function start(list, mode) {
   let qs;
   if (mode === 'jokbo') qs = $('#jorder').value === 'freq' ? shuffle(list).sort((a, b) => b.y.length - a.y.length) : shuffle(list);
-  else if (mode === 'wrong') qs = shuffle(list);
+  else if (mode === 'wrong' || mode === 'vir') qs = shuffle(list);
   else {
     const n = $('#num').value;
     qs = $('#order').value === 'seq' ? list.slice().sort((a, b) => a.u.localeCompare(b.u) || a.p - b.p) : shuffle(list);
@@ -797,6 +858,7 @@ document.querySelectorAll('input').forEach(e => e.addEventListener('change', upd
 $('#allBtn').onclick = () => { const all = [...document.querySelectorAll('[name=u]')]; const v = !all.every(e => e.checked); all.forEach(e => e.checked = v); updateCount(); };
 $('#startBtn').onclick = () => start(filtered(), 'normal');
 $('#jokboBtn').onclick = () => start(JB, 'jokbo');
+$('#virBtn').onclick = () => start(VB, 'vir');
 const startWrong = () => { const W = loadW(); start(ALL.filter(o => W[o.id]), 'wrong'); };
 $('#wrongBtn').onclick = startWrong; $('#noteSolve').onclick = startWrong;
 $('#noteBtn').onclick = renderNote; $('#resNote').onclick = renderNote;
@@ -814,6 +876,7 @@ document.addEventListener('keydown', e => {
 });
 $('#total').textContent = BANK.length;
 $('#jCount').textContent = JB.length;
+$('#vCount').textContent = VB.length; $('#vR').textContent = VB.filter(o => o.a[0] === 'R').length; $('#vD').textContent = VB.filter(o => o.a[0] === 'D').length;
 $('#starTotal').textContent = BANK.filter(o => o.star).length;
 updateCount();
 
